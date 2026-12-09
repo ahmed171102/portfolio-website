@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowUpRightIcon, GitHubIcon, LinkedInIcon, MailIcon } from "./icons";
+import { site } from "@/data/site";
 import Reveal from "./Reveal";
 import Spotlight from "./Spotlight";
 import SplitText from "./SplitText";
@@ -25,10 +26,10 @@ export default function Hero() {
   }, []);
 
   return (
-    <Spotlight>
+    <Spotlight className="overflow-hidden">
       <section
         id="top"
-        className="relative mx-auto max-w-5xl overflow-hidden px-6 pt-20 pb-16 sm:pt-28 sm:pb-24"
+        className="relative mx-auto max-w-5xl px-6 pt-20 pb-16 sm:pt-28 sm:pb-24"
       >
         <div
           ref={blobA}
@@ -52,9 +53,9 @@ export default function Hero() {
           as="h1"
           baseDelay={80}
           step={35}
-          className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl"
+          className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl"
           segments={[
-            { text: "Computer Engineering student building full-stack apps," },
+            { text: "Computer Engineering graduate building full-stack apps," },
             { text: "machine learning systems,", className: "text-gradient" },
             { text: "and low-level software." },
           ]}
@@ -79,7 +80,7 @@ export default function Hero() {
               <ArrowUpRightIcon className="h-4 w-4" />
             </MagneticButton>
             <MagneticButton
-              href="https://linkedin.com/in/ahmed171102"
+              href={site.linkedin}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-black/10 px-5 py-2.5 text-sm font-medium hover:border-black/25 dark:border-white/15 dark:hover:border-white/30"
@@ -93,7 +94,7 @@ export default function Hero() {
         <Reveal delay={400}>
           <div className="mt-10 flex items-center gap-4 text-foreground/60">
             <a
-              href="https://github.com/ahmed171102"
+              href={site.github}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -102,7 +103,7 @@ export default function Hero() {
               <GitHubIcon className="h-5 w-5" />
             </a>
             <a
-              href="https://linkedin.com/in/ahmed171102"
+              href={site.linkedin}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
@@ -111,7 +112,7 @@ export default function Hero() {
               <LinkedInIcon className="h-5 w-5" />
             </a>
             <a
-              href="mailto:ahmedadel1711@gmail.com"
+              href={`mailto:${site.email}`}
               aria-label="Email"
               className="transition hover:-translate-y-0.5 hover:text-foreground"
             >

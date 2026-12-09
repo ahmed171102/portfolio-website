@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ElementType, type Ref } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type ElementType,
+  type Ref,
+} from "react";
 
 export interface TextSegment {
   text: string;
@@ -57,23 +64,24 @@ export default function SplitText({
   return (
     <Tag ref={ref as Ref<HTMLElement>} className={className}>
       {wordEntries.map(({ word, className: wordClassName }, i) => (
-        <span
-          key={`${word}-${i}`}
-          className="inline-block overflow-hidden"
-          style={{ verticalAlign: "top" }}
-        >
+        <Fragment key={`${word}-${i}`}>
           <span
-            className={`inline-block transition-all duration-500 ease-out motion-reduce:transition-none ${wordClassName ?? ""}`}
-            style={{
-              transitionDelay: `${baseDelay + i * step}ms`,
-              transform: visible ? "translateY(0)" : "translateY(110%)",
-              opacity: visible ? 1 : 0,
-            }}
+            className="inline-block overflow-hidden"
+            style={{ verticalAlign: "top" }}
           >
-            {word}
-            {i < wordEntries.length - 1 ? "\u00A0" : ""}
+            <span
+              className={`inline-block transition-all duration-500 ease-out motion-reduce:transition-none ${wordClassName ?? ""}`}
+              style={{
+                transitionDelay: `${baseDelay + i * step}ms`,
+                transform: visible ? "translateY(0)" : "translateY(110%)",
+                opacity: visible ? 1 : 0,
+              }}
+            >
+              {word}
+            </span>
           </span>
-        </span>
+          {i < wordEntries.length - 1 ? " " : null}
+        </Fragment>
       ))}
     </Tag>
   );

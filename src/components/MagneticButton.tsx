@@ -1,21 +1,36 @@
 "use client";
 
-import { useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  useRef,
+  type AnchorHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+
+type MagneticButtonProps = Omit<
+  AnchorHTMLAttributes<HTMLAnchorElement>,
+  "href" | "className" | "children"
+> & {
+  children: ReactNode;
+  className?: string;
+  href: string;
+};
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export default function MagneticButton({
   children,
   className = "",
   href,
   ...rest
-}: {
-  children: ReactNode;
-  className?: string;
-  href: string;
-  [key: string]: unknown;
-}) {
+}: MagneticButtonProps) {
   const ref = useRef<HTMLAnchorElement>(null);
 
   function handleMouseMove(e: MouseEvent<HTMLAnchorElement>) {
+    if (prefersReducedMotion()) return;
+
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();

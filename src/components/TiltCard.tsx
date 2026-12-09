@@ -2,6 +2,10 @@
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export default function TiltCard({
   children,
   className = "",
@@ -12,6 +16,8 @@ export default function TiltCard({
   const ref = useRef<HTMLDivElement>(null);
 
   function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
+    if (prefersReducedMotion()) return;
+
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();

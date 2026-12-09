@@ -41,7 +41,7 @@ export default function Skills() {
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((g, i) => (
             <Reveal key={g.title} delay={i * 70}>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/50">
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/60">
                 {g.title}
               </h3>
               <div className="flex flex-wrap gap-2">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
+import { CloseIcon, MenuIcon } from "./icons";
 
 const links = [
   { href: "#eshara", label: "Featured" },
@@ -14,6 +15,7 @@ const links = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [underline, setUnderline] = useState({ left: 0, width: 0, opacity: 0 });
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
@@ -56,6 +58,16 @@ export default function Navbar() {
     }
   }, [active]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
     <header
       className={`sticky top-0 z-50 border-b bg-background/80 backdrop-blur transition-shadow ${
@@ -64,8 +76,15 @@ export default function Navbar() {
           : "border-transparent"
       }`}
     >
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link href="#top" className="text-sm font-semibold tracking-tight">
+      <nav
+        aria-label="Primary"
+        className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4"
+      >
+        <Link
+          href="#top"
+          onClick={() => setMenuOpen(false)}
+          className="text-sm font-semibold tracking-tight"
+        >
           Ahmed Adel Goda
         </Link>
         <div className="relative hidden items-center gap-6 sm:flex">
@@ -76,6 +95,7 @@ export default function Navbar() {
                 linkRefs.current[l.href] = node;
               }}
               href={l.href}
+              aria-current={active === l.href ? "location" : undefined}
               className={`text-sm transition ${
                 active === l.href
                   ? "text-foreground"
@@ -90,10 +110,51 @@ export default function Navbar() {
             style={{ left: underline.left, width: underline.width, opacity: underline.opacity }}
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-foreground/70 transition hover:border-black/20 hover:text-foreground dark:border-white/10 dark:hover:border-white/25 sm:hidden"
+          >
+            {menuOpen ? (
+              <CloseIcon className="h-4 w-4" />
+            ) : (
+              <MenuIcon className="h-4 w-4" />
+            )}
+          </button>
         </div>
       </nav>
+
+      <div
+        id="mobile-menu"
+        hidden={!menuOpen}
+        className="border-t border-black/5 bg-background dark:border-white/10 sm:hidden"
+      >
+        <nav aria-label="Mobile" className="mx-auto max-w-5xl px-6 py-2">
+          <ul className="flex flex-col">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={active === l.href ? "location" : undefined}
+                  className={`block py-3 text-sm transition ${
+                    active === l.href
+                      ? "font-medium text-foreground"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 }

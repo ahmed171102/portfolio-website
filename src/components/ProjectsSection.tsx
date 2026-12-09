@@ -28,11 +28,17 @@ export default function ProjectsSection() {
       </Reveal>
 
       <Reveal delay={80}>
-        <div className="mt-8 flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Filter projects by category"
+          className="mt-8 flex flex-wrap gap-2"
+        >
           {(["All", ...categories] as const).map((c) => (
             <button
               key={c}
+              type="button"
               onClick={() => setActive(c)}
+              aria-pressed={active === c}
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
                 active === c
                   ? "bg-foreground text-background"
@@ -43,6 +49,9 @@ export default function ProjectsSection() {
             </button>
           ))}
         </div>
+        <p className="sr-only" aria-live="polite">
+          Showing {filtered.length} {filtered.length === 1 ? "project" : "projects"}
+        </p>
       </Reveal>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -88,6 +97,7 @@ export default function ProjectsSection() {
 
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">
                   View on GitHub
+                  <span className="sr-only"> (opens in a new tab)</span>
                   <ArrowUpRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </a>

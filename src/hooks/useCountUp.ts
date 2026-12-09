@@ -2,6 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const NUMBER_PATTERN = /\d+(?:\.\d+)?/;
+
+function zeroedDisplay(target: string) {
+  const match = target.match(NUMBER_PATTERN);
+  if (!match) return target;
+  const decimals = match[0].split(".")[1]?.length ?? 0;
+  return target.replace(match[0], (0).toFixed(decimals));
+}
+
 /**
  * Animates a numeric value counting up from 0 once the returned ref
  * element scrolls into view. Handles values with a trailing "%" or
@@ -9,18 +18,16 @@ import { useEffect, useRef, useState } from "react";
  */
 export function useCountUp(target: string, durationMs = 1400) {
   const ref = useRef<HTMLElement>(null);
-  const [display, setDisplay] = useState<string>(target.replace(/[\d.]+/, "0"));
+  const [display, setDisplay] = useState<string>(() => zeroedDisplay(target));
   const started = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const match = target.match(/[\d.]+/);
-    if (!match) {
-      setDisplay(target);
-      return;
-    }
+    const match = target.match(NUMBER_PATTERN);
+    if (!match) return;
+
     const numeric = parseFloat(match[0]);
     const prefix = target.slice(0, match.index);
     const suffix = target.slice((match.index ?? 0) + match[0].length);
@@ -30,6 +37,13 @@ export function useCountUp(target: string, durationMs = 1400) {
       ([entry]) => {
         if (entry.isIntersecting && !started.current) {
           started.current = true;
+
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setDisplay(target);
+            observer.disconnect();
+            return;
+          }
+
           const start = performance.now();
 
           function tick(now: number) {

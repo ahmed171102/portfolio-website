@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useLayoutEffect, type MouseEvent } from "react";
 import { MoonIcon, SunIcon } from "./icons";
 
 type ViewTransitionDocument = Document & {
@@ -8,57 +8,60 @@ type ViewTransitionDocument = Document & {
 };
 
 export default function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const stored = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldBeDark = stored ? stored === "dark" : prefersDark;
-    setDark(shouldBeDark);
-    document.documentElement.classList.toggle("dark", shouldBeDark);
+  // The inline script in layout.tsx applies the stored theme before paint.
+  // React's dev-mode remount can clear that class, so re-apply it here.
+  useLayoutEffect(() => {
+    try {
+      const stored = localStorage.getItem("theme");
+      if (!stored) return;
+      document.documentElement.classList.toggle("dark", stored === "dark");
+    } catch (error) {
+      console.warn("Could not read theme preference", error);
+    }
   }, []);
 
-  function applyTheme(next: boolean) {
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-  }
-
   function toggle(e: MouseEvent<HTMLButtonElement>) {
-    const next = !dark;
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
     const doc = document as ViewTransitionDocument;
-
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const applyTheme = () => {
+      root.classList.toggle("dark", next);
+      try {
+        localStorage.setItem("theme", next ? "dark" : "light");
+      } catch (error) {
+        console.warn("Could not save theme preference", error);
+      }
+    };
+
     if (!doc.startViewTransition || reducedMotion) {
-      applyTheme(next);
+      applyTheme();
       return;
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
-    document.documentElement.style.setProperty(
+    root.style.setProperty(
       "--theme-toggle-x",
       `${rect.left + rect.width / 2}px`
     );
-    document.documentElement.style.setProperty(
+    root.style.setProperty(
       "--theme-toggle-y",
       `${rect.top + rect.height / 2}px`
     );
 
-    doc.startViewTransition(() => applyTheme(next));
+    doc.startViewTransition(applyTheme);
   }
-
-  if (!mounted) return <div className="h-9 w-9" />;
 
   return (
     <button
+      type="button"
       onClick={toggle}
       aria-label="Toggle dark mode"
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-foreground/70 transition hover:border-black/20 hover:text-foreground dark:border-white/10 dark:hover:border-white/25"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-foreground/70 transition hover:border-black/20 hover:text-foreground dark:border-white/10 dark:hover:border-white/25 sm:h-9 sm:w-9"
     >
-      {dark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
+      <SunIcon className="hidden h-4 w-4 dark:block" />
+      <MoonIcon className="block h-4 w-4 dark:hidden" />
     </button>
   );
 }

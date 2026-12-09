@@ -7,13 +7,18 @@ import { useCountUp } from "@/hooks/useCountUp";
 import type { RefObject } from "react";
 
 function StatCard({ name, accuracy }: { name: string; accuracy: string }) {
-  const { ref, display } = useCountUp(accuracy);
+  const [value, ...noteParts] = accuracy.split(" ");
+  const note = noteParts.join(" ");
+  const { ref, display } = useCountUp(value);
   return (
     <div
       ref={ref as RefObject<HTMLDivElement>}
       className="rounded-2xl border border-black/10 bg-background/60 p-4 text-center backdrop-blur transition hover:-translate-y-1 hover:shadow-md dark:border-white/10"
     >
-      <p className="text-2xl font-semibold text-accent">{display}</p>
+      <p className="text-xl font-semibold text-accent sm:text-2xl">{display}</p>
+      {note ? (
+        <p className="mt-0.5 text-[11px] font-medium text-foreground/60">{note}</p>
+      ) : null}
       <p className="mt-1 text-xs text-foreground/60">{name}</p>
     </div>
   );
@@ -52,10 +57,10 @@ export default function Eshara() {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-5">
           <Reveal delay={160} className="lg:col-span-3">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/50">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/60">
               Model pipelines and reported results
             </h3>
-            <div className="overflow-hidden rounded-xl border border-black/10 dark:border-white/10">
+            <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
               <table className="w-full text-left text-sm">
                 <thead className="bg-black/[0.03] dark:bg-white/[0.05]">
                   <tr>
@@ -78,13 +83,13 @@ export default function Eshara() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-xs text-foreground/50">
+            <p className="mt-2 text-xs text-foreground/60">
               Within-corpus results; not signer-independent. The I3D row is a pretrained WLASL-100 baseline, not a model trained by the team.
             </p>
           </Reveal>
 
           <Reveal delay={220} className="lg:col-span-2">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/50">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/60">
               Highlights
             </h3>
             <ul className="space-y-3">
@@ -106,6 +111,7 @@ export default function Eshara() {
             className="mt-10 inline-flex items-center gap-2 rounded-full border border-black/10 px-5 py-2.5 text-sm font-medium transition hover:scale-105 hover:border-black/25 dark:border-white/15 dark:hover:border-white/30"
           >
             View repository
+            <span className="sr-only"> (opens in a new tab)</span>
             <ArrowUpRightIcon className="h-4 w-4" />
           </a>
         </Reveal>
