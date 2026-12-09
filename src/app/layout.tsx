@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { site } from "@/data/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,10 +13,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://ahmed-adel-goda.vercel.app";
+const siteUrl = site.url;
 const siteTitle = "Ahmed Adel Goda — Full-Stack & ML Developer";
 const siteDescription =
-  "Computer Engineering student building full-stack apps, machine learning systems, and embedded/low-level software. Graduation project: Eshara, a bilingual sign language recognition platform.";
+  "Computer Engineering graduate building full-stack apps, machine learning systems, and embedded/low-level software. Graduation project: Eshara, a bilingual sign language recognition platform.";
+
+// Runs before first paint so a saved or system-dark theme never flashes light.
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){console.warn("Theme preference unavailable",e)}})()`;
 
 export const metadata: Metadata = {
   title: {
@@ -36,8 +40,8 @@ export const metadata: Metadata = {
     "Sign Language Recognition",
     "Eshara",
   ],
-  authors: [{ name: "Ahmed Adel Goda", url: "https://github.com/ahmed171102" }],
-  creator: "Ahmed Adel Goda",
+  authors: [{ name: site.name, url: site.github }],
+  creator: site.name,
   alternates: {
     canonical: siteUrl,
   },
@@ -64,14 +68,15 @@ export const metadata: Metadata = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Ahmed Adel Goda",
-  url: siteUrl,
+  name: site.name,
+  url: site.url,
+  email: site.email,
   jobTitle: "Full-Stack & Machine Learning Developer",
-  alumniOf: "Computer Engineering",
-  sameAs: [
-    "https://github.com/ahmed171102",
-    "https://linkedin.com/in/ahmed171102",
-  ],
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Arab Academy for Science, Technology and Maritime Transport",
+  },
+  sameAs: [site.github, site.linkedin],
   knowsAbout: [
     "Full-Stack Development",
     "Machine Learning",
@@ -91,6 +96,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
         <script
