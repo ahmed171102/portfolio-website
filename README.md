@@ -68,10 +68,10 @@ public/                 Add resume, screenshots, or images here
 
 ## Before publishing changes
 
-1. **Canonical URL** — the site is deployed at `https://portfolio-website-nine-omega-28.vercel.app`. If you add a custom domain, update `site.url` in `src/data/site.ts` so metadata, sitemap, and robots stay in sync. Do not point the canonical at `ahmed-adel-goda.vercel.app`; that host currently redirects to a Vercel login page.
+1. **Canonical URL** — the site is deployed at `https://ahmed-adel-goda.vercel.app`. If you add a custom domain, update `site.url` in `src/data/site.ts` so metadata, sitemap, and robots stay in sync. The legacy `portfolio-website-nine-omega-28.vercel.app` host still serves the site, so keep the canonical on the clean domain.
 2. **Screenshots/demo GIFs** — the site has no project images yet. Add them to `public/` and wire them into `ProjectsSection.tsx`/`Eshara.tsx` with `next/image`; Eshara, CustomsX, and DRMS benefit most.
 3. **Eshara demo video** — `demo-final3.mp4` exists in the Eshara repo; consider a trimmed clip or hosted link in the Eshara section.
-4. **LinkedIn URL** — `src/data/site.ts` uses `linkedin.com/in/ahmed171102`; confirm it before sharing the site.
+4. **LinkedIn URL** — `src/data/site.ts` uses `linkedin.com/in/ahmed171102`; verified against the public profile, update it if the handle changes.
 5. **Contact form (optional)** — currently a `mailto:` link. A serverless route + Resend/EmailJS, or Formspree, would remove the email-client dependency.
 6. **Analytics (optional)** — Vercel Analytics or Plausible if you want visitor stats.
 
